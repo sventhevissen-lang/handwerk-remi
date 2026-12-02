@@ -85,7 +85,6 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       border-radius: 14px; padding: 9px; margin-bottom: 8px;
     }
-    /* Mittiger, breiter Betriebsnamen-Button auf Seite 1 */
     .owner-banner {
       width: 100%; padding: 10px 12px; border-radius: 13px;
       background: linear-gradient(135deg, rgba(253,224,71,0.16), rgba(30,58,138,0.65));
@@ -128,8 +127,33 @@
       border: 1px solid rgba(239, 68, 68, 0.5); border-radius: 7px;
       padding: 3px 7px; font-size: 11px; font-weight: 800;
     }
+    /* Laser-Visier Kamera Box */
+    .laser-stage {
+      position: relative; width: 100%; height: 230px; border-radius: 12px;
+      overflow: hidden; background: #020617;
+      border: 1.5px solid rgba(239, 68, 68, 0.75);
+      margin-bottom: 7px; touch-action: none;
+    }
+    .laser-stage video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .laser-stage canvas {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: auto;
+    }
+    .laser-hud {
+      position: absolute; top: 6px; left: 6px; right: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; gap: 4px;
+    }
+    .hud-pill {
+      background: rgba(2, 6, 23, 0.82); border: 1px solid rgba(253, 224, 71, 0.5);
+      color: #fef08a; font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+    }
+    .hud-laser {
+      background: rgba(127, 29, 29, 0.88); border: 1px solid #f87171;
+      color: #fecaca; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 99px;
+    }
     .page-copy { text-align: center; font-size: 9.5px; color: rgba(255,255,255,0.45); margin-top: 8px; }
-    /* Schlitten unten */
     .sled {
       position: fixed; left: 8px; right: 8px; bottom: 58px; z-index: 25;
       background: rgba(6, 11, 25, 0.96); backdrop-filter: blur(18px);
@@ -149,15 +173,14 @@
       position: fixed; bottom: 0; left: 0; right: 0; height: 54px; z-index: 30;
       background: rgba(4, 8, 20, 0.96); backdrop-filter: blur(18px);
       border-top: 1px solid rgba(253, 224, 71, 0.35);
-      display: grid; grid-template-columns: repeat(3, 1fr);
+      display: flex; justify-content: space-around; align-items: center;
     }
-    .nav-item {
-      background: none; border: none; color: #94a3b8;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 2px; font-size: 10px; font-weight: 700; cursor: pointer;
+    .nav-btn {
+      flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px;
+      color: rgba(255, 255, 255, 0.55); font-size: 9.5px; font-weight: 800; cursor: pointer;
     }
-    .nav-item .i { font-size: 16px; }
-    .nav-item.active { color: #fbbf24; }
+    .nav-btn.active { color: #fbbf24; }
+    .nav-btn span:first-child { font-size: 16px; }
   </style>
 </head>
 <body>
@@ -165,339 +188,9 @@
   <header>
     <div class="brand-wrap">
       <div class="title-line">
-        <span class="sticker-name">🔧 REMI HANDWERK</span>
+        <span class="sticker-name">🔨 REMI HANDWERK</span>
         <span class="sub-app">OFFLINE-PRO</span>
       </div>
       <div class="sig-silver">Original REMI-Architektur • Sven Thevissen</div>
     </div>
     <div class="mid-widget">
-      <span id="clkTime" style="font-weight:900;font-size:12px;color:#fef08a;">--:--</span>
-      <span id="clkDate" style="font-size:9.5px;color:#cbd5e1;">🛠️ --.--</span>
-    </div>
-  </header>
-
-  <div class="dots">
-    <div class="dot active" onclick="goTab(0)"></div>
-    <div class="dot" onclick="goTab(1)"></div>
-    <div class="dot" onclick="goTab(2)"></div>
-  </div>
-
-  <main id="swipeArea">
-    <!-- SEITE 1: BETRIEBSNAME (MITTIG) & BAUSTELLEN-RAPPORT -->
-    <section class="panel active" id="p0">
-      <div class="owner-banner">
-        <div class="owner-label">👷 Handwerksbetrieb / Meister (Antippen zum Ändern)</div>
-        <button class="owner-name-btn btn-gold tap" id="ownerBtn" onclick="editOwnerName()">
-          <span id="ownerNameDisplay">Mein Handwerksbetrieb (Hier Name eingeben)</span>
-          <span>✏️</span>
-        </button>
-      </div>
-
-      <div class="sec-lbl"><span>📋 BAUSTELLEN-RAPPORT & SPRACHEINGABE</span><span>1/3</span></div>
-      <div class="glass-card">
-        <div class="in-row">
-          <input type="text" id="jobCustomer" placeholder="Kunde / Baustelle (z. B. Müller, Hauptstr. 4)" />
-        </div>
-        <div class="in-row">
-          <input type="text" id="jobNote" placeholder="Arbeit / Notiz einsprechen oder tippen..." onkeydown="if(event.key==='Enter')addReport()" />
-          <button class="sq-btn btn-platin tap" id="micBtn" onclick="startVoice()" title="Spracheingabe">🎙️</button>
-          <button class="sq-btn btn-gold tap" onclick="addReport()">+</button>
-        </div>
-        <div class="grid-2" style="margin-top:4px;">
-          <button class="metal-tile btn-platin tap" onclick="readReports()">
-            <span class="ico">🔊</span>
-            <span class="lbl">Berichte vorlesen</span>
-          </button>
-          <button class="metal-tile btn-gold tap" onclick="copySummary()">
-            <span class="ico">📋</span>
-            <span class="lbl">Rapport kopieren</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="sec-lbl"><span>🗂️ AKTUELLE RAPPORT-EINTRÄGE</span><span id="reportCount">0</span></div>
-      <div class="glass-card">
-        <div id="reportList" style="max-height:210px;overflow-y:auto;"></div>
-      </div>
-      <div class="page-copy">Sven Thevissen • REMI Handwerk © 2026</div>
-    </section>
-
-    <section class="panel" id="p1">
-      <div class="sec-lbl"><span>⏱️ STUNDENZETTEL & ARBEITSZEIT</span><span>2/3</span></div>
-      <div class="glass-card">
-        <div class="in-row">
-          <input type="text" id="timeProject" placeholder="Projekt / Tätigkeit (z. B. Montage)" />
-          <input type="number" id="timeHours" step="0.25" placeholder="Std. (z. B. 2.5)" style="max-width:110px;" />
-          <button class="sq-btn btn-gold tap" onclick="addTime()">+</button>
-        </div>
-        <div style="text-align:center;padding:6px;background:rgba(253,224,71,0.12);border-radius:9px;border:1px solid rgba(253,224,71,0.35);">
-          <span style="font-size:11px;color:#fde68a;">Gesamtstunden: </span>
-          <strong id="totalHours" style="font-size:15px;color:#fff;">0,00 Std.</strong>
-        </div>
-      </div>
-
-      <div class="sec-lbl"><span>📅 ERFASSTE ZEITEN</span></div>
-      <div class="glass-card">
-        <div id="timeList" style="max-height:240px;overflow-y:auto;"></div>
-      </div>
-      <div class="page-copy">Sven Thevissen • REMI Handwerk © 2026</div>
-    </section>
-
-    <section class="panel" id="p2">
-      <div class="sec-lbl"><span>🧱 MATERIAL-LISTE & BEDARF</span><span>3/3</span></div>
-      <div class="glass-card">
-        <div class="in-row">
-          <input type="text" id="matName" placeholder="Material (z. B. NYM-J 3x1,5 50m)" />
-          <input type="text" id="matQty" placeholder="Menge" style="max-width:85px;" />
-          <button class="sq-btn btn-gold tap" onclick="addMaterial()">+</button>
-        </div>
-        <div id="matList" style="max-height:150px;overflow-y:auto;"></div>
-      </div>
-
-      <div class="sec-lbl"><span>📐 SCHNELL-AUFMASS (LÄNGE × BREITE)</span></div>
-      <div class="glass-card">
-        <div class="in-row">
-          <input type="number" id="calcL" step="0.01" placeholder="Länge (m)" oninput="calcArea()" />
-          <input type="number" id="calcB" step="0.01" placeholder="Breite (m)" oninput="calcArea()" />
-        </div>
-        <div style="text-align:center;font-size:13px;font-weight:800;color:#fef08a;">
-          Fläche: <span id="calcRes" style="font-size:16px;color:#fff;">0,00 m²</span>
-        </div>
-      </div>
-      <div class="page-copy">Sven Thevissen • REMI Handwerk © 2026</div>
-    </section>
-  </main>
-
-  <div class="sled" id="goldSled">
-    <div class="sled-top" onclick="document.getElementById('goldSled').classList.toggle('open')">
-      <span>🛠️ Schnell-Übersicht & Gesamt-Export</span>
-      <span>▲ / ▼</span>
-    </div>
-    <div class="sled-body">
-      <div id="sledSummary" style="margin-bottom:8px;">Bereit für deinen Arbeitstag.</div>
-      <div class="grid-2" style="margin-bottom:0;">
-        <button class="metal-tile btn-gold tap" style="min-height:36px;" onclick="copySummary()">📤 Alles kopieren</button>
-        <button class="metal-tile btn-platin tap" style="min-height:36px;" onclick="clearAllData()">🗑️ Tag abschließen</button>
-      </div>
-    </div>
-  </div>
-
-  <nav>
-    <button class="nav-item active" onclick="goTab(0)"><span class="i">📋</span><span>Rapport</span></button>
-    <button class="nav-item" onclick="goTab(1)"><span class="i">⏱️</span><span>Stunden</span></button>
-    <button class="nav-item" onclick="goTab(2)"><span class="i">🧱</span><span>Material</span></button>
-  </nav>
-
-  <script>
-    let cur = 0;
-
-    function updateClock() {
-      const d = new Date();
-      document.getElementById('clkTime').textContent = d.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
-      document.getElementById('clkDate').textContent = '🛠️ ' + d.toLocaleDateString('de-DE', {day:'2-digit', month:'2-digit'});
-    }
-    updateClock(); setInterval(updateClock, 10000);
-
-    function goTab(i) {
-      cur = i;
-      document.querySelectorAll('.panel').forEach((p, idx) => p.classList.toggle('active', idx === i));
-      document.querySelectorAll('.dot').forEach((d, idx) => d.classList.toggle('active', idx === i));
-      document.querySelectorAll('.nav-item').forEach((n, idx) => n.classList.toggle('active', idx === i));
-    }
-    let sx = 0;
-    document.getElementById('swipeArea').addEventListener('touchstart', e => sx = e.touches[0].clientX, {passive:true});
-    document.getElementById('swipeArea').addEventListener('touchend', e => {
-      let dx = e.changedTouches[0].clientX - sx;
-      if (dx < -50 && cur < 2) goTab(cur + 1);
-      if (dx > 50 && cur > 0) goTab(cur - 1);
-    });
-
-    function loadOwnerName() {
-      const saved = localStorage.getItem('remi_hw_owner');
-      if (saved && saved.trim() !== '') {
-        document.getElementById('ownerNameDisplay').textContent = saved;
-      }
-    }
-    function editOwnerName() {
-      const current = localStorage.getItem('remi_hw_owner') || '';
-      const next = prompt('Bitte deinen Namen oder Betriebsnamen eingeben:', current);
-      if (next !== null) {
-        const clean = next.trim() || 'Mein Handwerksbetrieb (Hier Name eingeben)';
-        localStorage.setItem('remi_hw_owner', next.trim());
-        document.getElementById('ownerNameDisplay').textContent = clean;
-        updateSled();
-      }
-    }
-    loadOwnerName();
-
-    let reports = JSON.parse(localStorage.getItem('remi_hw_reports') || '[]');
-    function renderReports() {
-      const box = document.getElementById('reportList');
-      document.getElementById('reportCount').textContent = reports.length;
-      if (!reports.length) {
-        box.innerHTML = '<div style="opacity:0.6;font-size:12px;text-align:center;padding:8px;">Noch keine Rapporte eingetragen.</div>';
-      } else {
-        box.innerHTML = reports.map((r, i) => `
-          <div class="list-row">
-            <div>
-              <div style="font-size:11px;font-weight:800;color:#fde68a;">${r.customer || 'Allgemein'} • ${r.time}</div>
-              <div style="font-size:12.5px;">${r.text}</div>
-            </div>
-            <button class="del-btn tap" onclick="delReport(${i})">✕</button>
-          </div>
-        `).join('');
-      }
-      updateSled();
-    }
-    function addReport() {
-      const cust = document.getElementById('jobCustomer').value.trim();
-      const txt = document.getElementById('jobNote').value.trim();
-      if (!txt) return;
-      const t = new Date().toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'});
-      reports.unshift({ customer: cust, text: txt, time: t });
-      localStorage.setItem('remi_hw_reports', JSON.stringify(reports));
-      document.getElementById('jobNote').value = '';
-      renderReports();
-    }
-    function delReport(i) {
-      reports.splice(i, 1);
-      localStorage.setItem('remi_hw_reports', JSON.stringify(reports));
-      renderReports();
-    }
-
-    function startVoice() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) { alert('Spracheingabe wird von diesem Browser leider nicht unterstützt.'); return; }
-      const rec = new SR();
-      rec.lang = 'de-DE';
-      const btn = document.getElementById('micBtn');
-      btn.classList.add('mic-on');
-      rec.onresult = e => {
-        document.getElementById('jobNote').value = e.results[0][0].transcript;
-        btn.classList.remove('mic-on');
-      };
-      rec.onerror = () => btn.classList.remove('mic-on');
-      rec.onend = () => btn.classList.remove('mic-on');
-      rec.start();
-    }
-
-    function readReports() {
-      if (!('speechSynthesis' in window)) { alert('Vorlesen nicht unterstützt.'); return; }
-      window.speechSynthesis.cancel();
-      if (!reports.length) {
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance('Es sind noch keine Baustellen-Berichte gespeichert.'));
-        return;
-      }
-      const txt = reports.map(r => (r.customer ? r.customer + ': ' : '') + r.text).join('. ');
-      const u = new SpeechSynthesisUtterance(txt);
-      u.lang = 'de-DE';
-      window.speechSynthesis.speak(u);
-    }
-
-    let times = JSON.parse(localStorage.getItem('remi_hw_times') || '[]');
-    function renderTimes() {
-      const box = document.getElementById('timeList');
-      let sum = 0;
-      if (!times.length) {
-        box.innerHTML = '<div style="opacity:0.6;font-size:12px;text-align:center;padding:8px;">Noch keine Stunden erfasst.</div>';
-      } else {
-        box.innerHTML = times.map((t, i) => {
-          sum += parseFloat(t.hours) || 0;
-          return `
-            <div class="list-row">
-              <div><strong>${t.project}</strong></div>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <span style="color:#fef08a;font-weight:800;">${Number(t.hours).toFixed(2).replace('.', ',')} Std.</span>
-                <button class="del-btn tap" onclick="delTime(${i})">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-      document.getElementById('totalHours').textContent = sum.toFixed(2).replace('.', ',') + ' Std.';
-      updateSled();
-    }
-    function addTime() {
-      const p = document.getElementById('timeProject').value.trim() || 'Arbeitszeit';
-      const h = parseFloat(document.getElementById('timeHours').value);
-      if (isNaN(h) || h <= 0) return;
-      times.unshift({ project: p, hours: h });
-      localStorage.setItem('remi_hw_times', JSON.stringify(times));
-      document.getElementById('timeProject').value = '';
-      document.getElementById('timeHours').value = '';
-      renderTimes();
-    }
-    function delTime(i) {
-      times.splice(i, 1);
-      localStorage.setItem('remi_hw_times', JSON.stringify(times));
-      renderTimes();
-    }
-
-    let mats = JSON.parse(localStorage.getItem('remi_hw_mats') || '[]');
-    function renderMats() {
-      const box = document.getElementById('matList');
-      if (!mats.length) {
-        box.innerHTML = '<div style="opacity:0.6;font-size:12px;text-align:center;padding:8px;">Material-Liste ist leer.</div>';
-      } else {
-        box.innerHTML = mats.map((m, i) => `
-          <div class="list-row">
-            <div>${m.name}</div>
-            <div style="display:flex;align-items:center;gap:8px;">
-              <span style="color:#fef08a;font-weight:800;">${m.qty || '1x'}</span>
-              <button class="del-btn tap" onclick="delMat(${i})">✕</button>
-            </div>
-          </div>
-        `).join('');
-      }
-      updateSled();
-    }
-    function addMaterial() {
-      const n = document.getElementById('matName').value.trim();
-      const q = document.getElementById('matQty').value.trim();
-      if (!n) return;
-      mats.unshift({ name: n, qty: q || '1x' });
-      localStorage.setItem('remi_hw_mats', JSON.stringify(mats));
-      document.getElementById('matName').value = '';
-      document.getElementById('matQty').value = '';
-      renderMats();
-    }
-    function delMat(i) {
-      mats.splice(i, 1);
-      localStorage.setItem('remi_hw_mats', JSON.stringify(mats));
-      renderMats();
-    }
-    function calcArea() {
-      const l = parseFloat(document.getElementById('calcL').value) || 0;
-      const b = parseFloat(document.getElementById('calcB').value) || 0;
-      document.getElementById('calcRes').textContent = (l * b).toFixed(2).replace('.', ',') + ' m²';
-    }
-
-    function updateSled() {
-      const owner = localStorage.getItem('remi_hw_owner') || 'Handwerksbetrieb';
-      const sumH = times.reduce((a, b) => a + (parseFloat(b.hours) || 0), 0);
-      document.getElementById('sledSummary').innerHTML =
-        `<strong>${owner}</strong><br>📋 ${reports.length} Rapporte • ⏱️ ${sumH.toFixed(2).replace('.', ',')} Std. • 🧱 ${mats.length} Materialien`;
-    }
-    function copySummary() {
-      const owner = localStorage.getItem('remi_hw_owner') || 'Handwerksbetrieb';
-      const dateStr = new Date().toLocaleDateString('de-DE');
-      let out = `TAGESRAPPORT - ${owner} (${dateStr})\n\n`;
-      out += `--- BERICHTE ---\n` + (reports.length ? reports.map(r => `• [${r.time}] ${r.customer ? r.customer + ': ' : ''}${r.text}`).join('\n') : 'Keine') + `\n\n`;
-      out += `--- STUNDEN ---\n` + (times.length ? times.map(t => `• ${t.project}: ${t.hours} Std.`).join('\n') : 'Keine') + `\n\n`;
-      out += `--- MATERIAL ---\n` + (mats.length ? mats.map(m => `• ${m.qty} ${m.name}`).join('\n') : 'Keine');
-      navigator.clipboard.writeText(out).then(() => alert('Kompletter Tagesrapport wurde in die Zwischenablage kopiert!'));
-    }
-    function clearAllData() {
-      if (!confirm('Alle heutigen Rapporte, Stunden und Materialien löschen? (Dein Betriebsname bleibt gespeichert)')) return;
-      reports = []; times = []; mats = [];
-      localStorage.removeItem('remi_hw_reports');
-      localStorage.removeItem('remi_hw_times');
-      localStorage.removeItem('remi_hw_mats');
-      renderReports(); renderTimes(); renderMats();
-    }
-
-    renderReports(); renderTimes(); renderMats();
-  </script>
-</body>
-</html>
-
